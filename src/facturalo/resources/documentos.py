@@ -42,7 +42,10 @@ class Documentos:
         (código 50, fuera de la base del IGV) y `tipoCambio` (obligatorio en USD con ICBPER o
         percepción). `totalIsc` mayor a 0 responde 422. `porcentajeIgv`: 18 o 10.5 (MYPE de
         restaurantes y hoteles, 2026); si se omite, la tasa de la empresa o, en una nota, la del
-        comprobante que modifica.
+        comprobante que modifica. `pagoInicial` (> 0, solo facturas y boletas al CREDITO): lo que el
+        cliente pagó al emitir. Las `cuotas` (monto > 0, fechaPago posterior a la emisión) suman
+        importe total − anticipos − detracción − retención − pagoInicial. `descripcion` del ítem
+        hasta 500 caracteres.
         """
         body: Dict[str, Any] = {"webhook": webhook, "documento": documento}
         if establecimiento is not None:

@@ -52,6 +52,26 @@ def test_enviar_documento_sin_bearer_y_con_idempotencia():
     assert visto["body"] == {"webhook": False, "documento": {"serie": "F001"}}
 
 
+def test_enviar_credito_con_pago_inicial_tal_cual():
+    visto = {}
+
+    def handler(request: httpx.Request):
+        visto["body"] = json.loads(request.content)
+        return ok({"estado": "ACEPTADA"})
+
+    documento = {
+        "tipoComprobante": "01",
+        "fechaEmision": "2026-12-02",
+        "formaPago": "CREDITO",
+        "items": [{"unidadMedida": "NIU", "descripcion": "LAPTOP", "cantidad": 1,
+                   "precioUnitario": 1000, "tipoIgv": "10"}],
+        "pagoInicial": 200,
+        "cuotas": [{"monto": 800, "fechaPago": "2026-12-31"}],
+    }
+    cliente(handler).documentos.enviar(documento)
+    assert visto["body"]["documento"] == documento
+
+
 def test_rechazo_sunat_no_es_excepcion():
     r = cliente(lambda req: ok({"estado": "RECHAZADA", "sunat": {"codigo": "2800"}})).documentos.enviar({})
     assert r["estado"] == "RECHAZADA"

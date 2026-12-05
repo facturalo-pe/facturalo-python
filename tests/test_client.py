@@ -52,6 +52,54 @@ def test_enviar_documento_sin_bearer_y_con_idempotencia():
     assert visto["body"] == {"webhook": False, "documento": {"serie": "F001"}}
 
 
+def test_enviar_exportacion_hospedaje_con_huesped_tal_cual():
+    visto = {}
+
+    def handler(request: httpx.Request):
+        visto["body"] = json.loads(request.content)
+        return ok({"estado": "ACEPTADA"})
+
+    documento = {
+        "sunatTransaccion": "0202",
+        "tipoComprobante": "01",
+        "moneda": "USD",
+        "items": [{
+            "unidadMedida": "ZZ", "descripcion": "HOSPEDAJE 2 NOCHES", "cantidad": 1,
+            "precioUnitario": 150, "tipoIgv": "40",
+            "huesped": {
+                "nombre": "JOHN SMITH", "tipoDocumento": "7", "numeroDocumento": "X0000000",
+                "paisDocumento": "US", "paisResidencia": "US", "fechaIngresoPais": "2026-12-01",
+                "fechaIngreso": "2026-12-01", "fechaSalida": "2026-12-03", "dias": 2,
+                "fechaConsumo": "2026-12-03",
+            },
+        }],
+        "totalOtrosCargos": 15,
+        "otrosCargosTipo": "46",
+        "porcentajeIgv": 15,
+    }
+    cliente(handler).documentos.enviar(documento)
+    assert visto["body"]["documento"] == documento
+
+
+def test_enviar_exportacion_servicios_con_pais_uso_tal_cual():
+    visto = {}
+
+    def handler(request: httpx.Request):
+        visto["body"] = json.loads(request.content)
+        return ok({"estado": "ACEPTADA"})
+
+    documento = {
+        "sunatTransaccion": "0201",
+        "tipoComprobante": "01",
+        "paisUso": "US",
+        "cliente": {"tipoDocumento": "0", "denominacion": "CLIENTE DEL EXTERIOR INC."},
+        "items": [{"unidadMedida": "ZZ", "descripcion": "CONSULTORÍA", "cantidad": 1,
+                   "precioUnitario": 500, "tipoIgv": "40"}],
+    }
+    cliente(handler).documentos.enviar(documento)
+    assert visto["body"]["documento"] == documento
+
+
 def test_enviar_credito_con_pago_inicial_tal_cual():
     visto = {}
 

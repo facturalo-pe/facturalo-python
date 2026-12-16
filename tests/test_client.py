@@ -240,3 +240,17 @@ def test_url_archivo():
     assert c.documentos.url_archivo("abc", "ticket") == "https://api.facturalo.pe/api/v3/documentos/abc.ticket.pdf"
     with pytest.raises(ValueError):
         c.documentos.url_archivo("abc", "zip")
+
+
+def test_validar_codigo_producto_sunat():
+    visto = {}
+
+    def handler(request: httpx.Request):
+        visto["metodo"] = request.method
+        visto["url"] = str(request.url)
+        return ok({"codigo": "43211503", "valido": True, "descripcion": "Computadores notebook"})
+
+    r = cliente(handler).consultas.validar_codigo_producto_sunat("43211503")
+    assert r["valido"] is True
+    assert visto["metodo"] == "GET"
+    assert visto["url"] == "https://api.facturalo.pe/api/v3/catalogos/productos-sunat/43211503"

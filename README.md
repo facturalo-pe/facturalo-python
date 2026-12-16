@@ -119,7 +119,7 @@ Todos los ítems van con `tipoIgv` `"40"` y la `sunatTransaccion` de la operaci�
 
 | Código | Operación | Requisitos |
 | --- | --- | --- |
-| `0200` | Exportación de bienes | `codigoSunat` en cada ítem; factura a un cliente sin RUC |
+| `0200` | Exportación de bienes | `codigoProductoSunat` en cada ítem; factura a un cliente sin RUC |
 | `0201` | Servicios prestados en el Perú | `paisUso`; factura a un cliente sin RUC |
 | `0202` | Hospedaje a no domiciliados | Solo factura; `huesped` completo en cada ítem |
 | `0205` | Paquete turístico | Solo factura; `huesped` con `nombre`, `tipoDocumento`, `numeroDocumento` y `paisDocumento` |
@@ -279,7 +279,7 @@ print(envio["documento"]["serie"], envio["documento"]["correlativo"])  # B002 00
 
 | Cliente | Token | Recursos |
 |---|---|---|
-| `FacturaloClient` | `sk_test_...` / `sk_live_...` | `documentos` (enviar, generar_xml, consultar, buscar, listar, anular, reenviar, eventos, eliminar, url_archivo, descargar), `guias` (enviar, validar, consultar, consultar_ticket, eventos, listar, descargar), `consultas` (ruc, dni, tipo_cambio, placa, soat, licencia, codigo_producto_sunat…), `webhooks` (listar, reenviar), `sire.ventas` / `sire.compras` |
+| `FacturaloClient` | `sk_test_...` / `sk_live_...` | `documentos` (enviar, generar_xml, consultar, buscar, listar, anular, reenviar, eventos, eliminar, url_archivo, descargar), `guias` (enviar, validar, consultar, consultar_ticket, eventos, listar, descargar), `consultas` (ruc, dni, tipo_cambio, placa, soat, licencia, codigo_producto_sunat, validar_codigo_producto_sunat…), `webhooks` (listar, reenviar), `sire.ventas` / `sire.compras` |
 | `FacturaloCuentaClient` | `user_sk_...` | `empresas` (listar, obtener, verificar_ruc, crear, actualizar, webhook, regenerar_token…), `establecimientos`, `consultas` |
 
 ```python
@@ -287,6 +287,8 @@ facturalo.consultas.ruc("20100006538")
 facturalo.consultas.tipo_cambio("2026-10-30")
 # Código de producto SUNAT para un ítem, por su descripción
 facturalo.consultas.codigo_producto_sunat("laptop core i5", limite=3)
+# ¿Existe en el Catálogo N.° 25? Desde 2027 SUNAT rechaza un código inválido (error 3496)
+facturalo.consultas.validar_codigo_producto_sunat("43211503")  # {codigo, valido, descripcion}
 facturalo.documentos.anular("01", "F001", "1", motivo="Error en los datos del cliente")
 pdf = facturalo.documentos.descargar(envio["documento"]["id"], "pdf")  # bytes
 ```

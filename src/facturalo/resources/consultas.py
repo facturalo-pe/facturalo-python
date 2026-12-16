@@ -31,15 +31,23 @@ class Consultas:
     def codigo_producto_sunat(
         self, descripcion: str, *, tipo: Optional[str] = None, limite: Optional[int] = None
     ) -> Dict[str, Any]:
-        """Código de producto SUNAT (UNSPSC de 8 dígitos) a partir de una descripción.
+        """Código de producto SUNAT (8 dígitos del Catálogo N.° 25 de SUNAT) a partir de una descripción.
 
-        Búsqueda semántica sobre el CUBSO. ``tipo``: bien, servicio, obra o consultoria_obra.
+        Solo devuelve códigos que existen en el catálogo. ``tipo``: bien, servicio, obra o consultoria_obra.
         Devuelve ``{consulta, modo, resultados: [{codigo, nombre, descripcion, tipo, ejemplos, similitud}]}``.
         Úsalo para completar ``codigoProductoSunat`` de cada ítem.
         """
         return self._http.request(
             "GET", "/catalogos/productos-sunat", query={"q": descripcion, "tipo": tipo, "limite": limite}
         )
+
+    def validar_codigo_producto_sunat(self, codigo: str) -> Dict[str, Any]:
+        """¿Existe el código de producto SUNAT en el Catálogo N.° 25? Devuelve ``{codigo, valido, descripcion}``.
+
+        Desde el 01/01/2027 SUNAT rechaza el comprobante con un código inválido (error 3496); la API
+        responde 422 antes de emitirlo.
+        """
+        return self._http.request("GET", f"/catalogos/productos-sunat/{quote(codigo, safe='')}")
 
     def placa(self, placa: str) -> Dict[str, Any]:
         return self._http.request("GET", f"/consulta/placa/{quote(placa, safe='')}")

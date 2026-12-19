@@ -34,6 +34,26 @@ def test_entorno_segun_token():
     assert FacturaloClient("sk_live_x").entorno == "prod"
 
 
+def test_saldo_consulta_get_saldo():
+    visto = {}
+    data = {
+        "entorno": "prod", "moneda": "PEN", "saldo": 12.4, "tarifaComprobante": 0.1,
+        "tarifaComprobanteConIgv": 0.118, "comprobantesConSaldo": 124, "plan": None,
+        "disponibles": 0, "puedeEmitir": False,
+        "motivo": {"codigo": "SALDO_INSUFICIENTE", "mensaje": "No tienes saldo para emitir."},
+        "recargarUrl": "https://console.facturalo.pe/plan",
+    }
+
+    def handler(request: httpx.Request):
+        visto["metodo"] = request.method
+        visto["url"] = str(request.url)
+        return ok(data)
+
+    assert cliente(handler).saldo() == data
+    assert visto["metodo"] == "GET"
+    assert visto["url"].endswith("/api/v3/saldo")
+
+
 def test_enviar_documento_sin_bearer_y_con_idempotencia():
     visto = {}
 

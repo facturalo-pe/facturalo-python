@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Optional
+from typing import Any, Dict, Optional
 
 import httpx
 
@@ -40,6 +40,11 @@ class FacturaloClient:
         self.consultas = Consultas(self._http)
         self.webhooks = Webhooks(self._http)
         self.sire = Sire(self._http)
+
+    def saldo(self) -> Dict[str, Any]:
+        """GET /saldo: saldo de la empresa, cupo usado del mes y cuántos comprobantes puede emitir ahora
+        en producción (``disponibles``, ``puedeEmitir``). Solo lee: la recarga se hace en ``recargarUrl``."""
+        return self._http.request("GET", "/saldo")
 
     def close(self) -> None:
         self._http.close()

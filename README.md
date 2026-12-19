@@ -279,7 +279,7 @@ print(envio["documento"]["serie"], envio["documento"]["correlativo"])  # B002 00
 
 | Cliente | Token | Recursos |
 |---|---|---|
-| `FacturaloClient` | `sk_test_...` / `sk_live_...` | `documentos` (enviar, generar_xml, consultar, buscar, listar, anular, reenviar, eventos, eliminar, url_archivo, descargar), `guias` (enviar, validar, consultar, consultar_ticket, eventos, listar, descargar), `consultas` (ruc, dni, tipo_cambio, placa, soat, licencia, codigo_producto_sunat, validar_codigo_producto_sunat…), `webhooks` (listar, reenviar), `sire.ventas` / `sire.compras` |
+| `FacturaloClient` | `sk_test_...` / `sk_live_...` | `documentos` (enviar, generar_xml, consultar, buscar, listar, anular, reenviar, eventos, eliminar, url_archivo, descargar), `guias` (enviar, validar, consultar, consultar_ticket, eventos, listar, descargar), `consultas` (ruc, dni, tipo_cambio, placa, soat, licencia, codigo_producto_sunat, validar_codigo_producto_sunat…), `webhooks` (listar, reenviar), `sire.ventas` / `sire.compras`, `saldo()` |
 | `FacturaloCuentaClient` | `user_sk_...` | `empresas` (listar, obtener, verificar_ruc, crear, actualizar, webhook, regenerar_token…), `establecimientos`, `consultas` |
 
 ```python
@@ -292,6 +292,17 @@ facturalo.consultas.validar_codigo_producto_sunat("43211503")  # {codigo, valido
 facturalo.documentos.anular("01", "F001", "1", motivo="Error en los datos del cliente")
 pdf = facturalo.documentos.descargar(envio["documento"]["id"], "pdf")  # bytes
 ```
+
+## Saldo y uso del plan
+
+```python
+saldo = facturalo.saldo()
+# {"saldo": 12.4, "comprobantesConSaldo": 124, "disponibles": 212, "puedeEmitir": True, "plan": {"cupoMes": 500, "usadosMes": 412, ...}, "recargarUrl": ...}
+if saldo["disponibles"] is not None and saldo["disponibles"] < 50:
+    ...  # avisa para recargar en saldo["recargarUrl"] antes de recibir un 402
+```
+
+`disponibles` suma lo que queda del cupo del mes y lo que paga el saldo (`None` = sin límite). Si `puedeEmitir` es `False`, `motivo["codigo"]` es el mismo que respondería la emisión (`SALDO_INSUFICIENTE`, `QUOTA_EXCEEDED`…). Solo lee: el saldo se recarga en la consola.
 
 ## Errores
 

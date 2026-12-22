@@ -20,7 +20,7 @@ from .errors import (
 )
 from .webhook import construir_evento, verificar_firma
 
-__version__ = "1.9.0"
+__version__ = "1.9.1"
 
 __all__ = [
     "FacturaloClient",

@@ -287,7 +287,7 @@ facturalo.consultas.ruc("20100006538")
 facturalo.consultas.tipo_cambio("2026-10-30")
 # Código de producto SUNAT para un ítem, por su descripción
 facturalo.consultas.codigo_producto_sunat("laptop core i5", limite=3)
-# ¿Existe en el Catálogo N.° 25? Desde 2027 SUNAT rechaza un código inválido (error 3496)
+# ¿Existe en el Catálogo N.° 25? SUNAT observa un código inválido (3496) y lo rechaza desde 2028
 facturalo.consultas.validar_codigo_producto_sunat("43211503")  # {codigo, valido, descripcion}
 facturalo.documentos.anular("01", "F001", "1", motivo="Error en los datos del cliente")
 pdf = facturalo.documentos.descargar(envio["documento"]["id"], "pdf")  # bytes

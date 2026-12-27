@@ -54,6 +54,20 @@ def test_saldo_consulta_get_saldo():
     assert visto["url"].endswith("/api/v3/saldo")
 
 
+def test_reportes_ventas_consulta_el_periodo():
+    visto = {}
+    data = {"periodo": {"desde": "2026-12-01", "hasta": "2026-12-31", "moneda": "PEN"}, "porDia": []}
+
+    def handler(request: httpx.Request):
+        visto["metodo"] = request.method
+        visto["url"] = str(request.url)
+        return ok(data)
+
+    assert cliente(handler).reportes.ventas("2026-12-01", "2026-12-31") == data
+    assert visto["metodo"] == "GET"
+    assert visto["url"].endswith("/api/v3/reportes/ventas?desde=2026-12-01&hasta=2026-12-31")
+
+
 def test_enviar_documento_sin_bearer_y_con_idempotencia():
     visto = {}
 

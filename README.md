@@ -279,7 +279,7 @@ print(envio["documento"]["serie"], envio["documento"]["correlativo"])  # B002 00
 
 | Cliente | Token | Recursos |
 |---|---|---|
-| `FacturaloClient` | `sk_test_...` / `sk_live_...` | `documentos` (enviar, generar_xml, consultar, buscar, listar, anular, reenviar, eventos, eliminar, url_archivo, descargar), `guias` (enviar, validar, consultar, consultar_ticket, eventos, listar, descargar), `consultas` (ruc, dni, tipo_cambio, placa, soat, licencia, codigo_producto_sunat, validar_codigo_producto_sunat…), `webhooks` (listar, reenviar), `sire.ventas` / `sire.compras`, `saldo()` |
+| `FacturaloClient` | `sk_test_...` / `sk_live_...` | `documentos` (enviar, generar_xml, consultar, buscar, listar, anular, reenviar, eventos, eliminar, url_archivo, descargar), `guias` (enviar, validar, consultar, consultar_ticket, eventos, listar, descargar), `consultas` (ruc, dni, tipo_cambio, placa, soat, licencia, codigo_producto_sunat, validar_codigo_producto_sunat…), `webhooks` (listar, reenviar), `sire.ventas` / `sire.compras`, `reportes` (ventas), `saldo()` |
 | `FacturaloCuentaClient` | `user_sk_...` | `empresas` (listar, obtener, verificar_ruc, crear, actualizar, webhook, regenerar_token…), `establecimientos`, `consultas` |
 
 ```python
@@ -291,6 +291,15 @@ facturalo.consultas.codigo_producto_sunat("laptop core i5", limite=3)
 facturalo.consultas.validar_codigo_producto_sunat("43211503")  # {codigo, valido, descripcion}
 facturalo.documentos.anular("01", "F001", "1", motivo="Error en los datos del cliente")
 pdf = facturalo.documentos.descargar(envio["documento"]["id"], "pdf")  # bytes
+```
+
+## Reportes de ventas
+
+También en los planes de Facturalo API.
+
+```python
+reporte = facturalo.reportes.ventas("2026-12-01", "2026-12-31")
+# {"resumen": ..., "porDia": [...], "porProducto": [...], "porCajero": [...], "porMedio": {...}, "documentos": [...]}
 ```
 
 ## Saldo y uso del plan
@@ -322,7 +331,7 @@ Los 402 de plan llegan como `FacturaloApiError`. Códigos de plan (`e.code`, con
 | Código | HTTP | Qué significa |
 |---|---|---|
 | `PLAN_SIN_API` | 403 | El plan Gratis no incluye la API de producción (`sk_live_`). Está incluida en los planes de pago de Facturalo ERP (Básico, Pro, Negocio) y en los de Facturalo API. En demo (`sk_test_`) la API funciona en todos los planes |
-| `PLAN_SOLO_API` | 403 | Tu plan API no incluye los módulos de negocio (inventario, compras, cajas...) |
+| `PLAN_SOLO_API` | 403 | Tu plan API no incluye los módulos de negocio (punto de venta, cotizaciones, inventario, compras, cuentas). Reportes de ventas y SIRE sí están incluidos |
 | `CLAVE_SOLO_WOOCOMMERCE` | 403 | La clave del plugin de WooCommerce solo sirve para emitir y consultar un comprobante |
 | `BILLING_REQUIRED` / `BILLING_SUSPENDED` | 402 | Sin plan activo, o pendiente de pago |
 | `QUOTA_EXCEEDED` / `SALDO_INSUFICIENTE` | 402 | Se usó el cupo del mes y no hay saldo |

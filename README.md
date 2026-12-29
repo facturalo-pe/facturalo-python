@@ -1,6 +1,6 @@
 # Facturalo para Python
 
-SDK oficial de [Facturalo](https://www.facturalo.pe) para Python: emite facturas, boletas, notas de crédito y débito y guías de remisión ante SUNAT, consulta RUC, DNI y tipo de cambio, trabaja el SIRE y verifica los webhooks. Cliente delgado sobre la [API REST v3](https://docs.facturalo.pe), con la misma superficie que los SDKs de [Node.js](https://www.npmjs.com/package/@facturalo-pe/node) y [PHP](https://packagist.org/packages/facturalo-pe/facturalo-php).
+SDK oficial de [Facturalo](https://www.facturalo.pe) para Python: emite facturas, boletas, notas de crédito y débito, guías de remisión y liquidaciones de compra ante SUNAT, consulta RUC, DNI y tipo de cambio, trabaja el SIRE y verifica los webhooks. Cliente delgado sobre la [API REST v3](https://docs.facturalo.pe), con la misma superficie que los SDKs de [Node.js](https://www.npmjs.com/package/@facturalo-pe/node) y [PHP](https://packagist.org/packages/facturalo-pe/facturalo-php).
 
 ```bash
 pip install facturalo-pe
@@ -260,6 +260,36 @@ else:
 
 Si las reglas de SUNAT no están disponibles lanza `FacturaloApiError` con `status` 503: la guía se puede enviar igual.
 
+## Liquidación de compra (04)
+
+La emite tu empresa cuando le compra a una persona sin RUC (productores, acopiadores): retienes el IGV y la renta (1.5 % o 5 %) y le pagas el neto. `precioUnitario` es lo que pagas por unidad, con IGV si el ítem es gravado.
+
+```python
+envio = facturalo.liquidaciones.emitir(
+    {
+        "serie": "L001",  # opcional: sin serie, la del local o L001; sin correlativo, el siguiente
+        "retencionRenta": 1.5,
+        "vendedor": {
+            "tipoDocumento": "1",
+            "numeroDocumento": "45678912",
+            "nombre": "JUAN PEREZ QUISPE",
+            "direccion": "CASERIO EL PORVENIR S/N",
+            "ubigeo": "130101",
+            "condicion": "02",  # producción
+        },
+        "items": [
+            {"descripcion": "MAIZ AMARILLO DURO", "unidadMedida": "KGM", "cantidad": 500, "precioUnitario": 1.416, "tipoIgv": "10"},
+        ],
+    },
+    idempotency_key="compra-1042",
+)
+print(envio["documento"]["serie"], envio["documento"]["correlativo"], envio["liquidacion"]["netoAPagar"])  # L001 00000015 591
+```
+
+- `tipoOperacion`: `"0501"` compra interna (por defecto), `"0502"` anticipo o `"0503"` compra de oro. En una compra de oro cada ítem lleva `oro` (`codigoConcesion`, `leyMineral`, `naturaleza`, `nombreDerecho`).
+- Para descontar anticipos, pasa en `anticipos` las liquidaciones 0502 aceptadas del mismo vendedor y moneda; se descuentan completas. `facturalo.liquidaciones.anticipos("45678912")` lista las que tienen saldo (`neto` es lo que se descuenta).
+- Se consulta, lista (`tipo="04"`) y descarga con `facturalo.documentos`. No se anula ni se reenvía: si SUNAT la rechaza, emite otra con otro número. Una serie-número repetida lanza `FacturaloApiError` con `status` 409.
+
 ## Numeración automática
 
 Configura en la consola, en **Desarrolladores → Numeración API**, la serie de cada comprobante por local (p. ej. `B002` para boletas) y, si vienes de otro sistema, desde qué número continuar. Esas series quedan solo para la API.
@@ -279,7 +309,7 @@ print(envio["documento"]["serie"], envio["documento"]["correlativo"])  # B002 00
 
 | Cliente | Token | Recursos |
 |---|---|---|
-| `FacturaloClient` | `sk_test_...` / `sk_live_...` | `documentos` (enviar, generar_xml, consultar, buscar, listar, anular, reenviar, eventos, eliminar, url_archivo, descargar), `guias` (enviar, validar, consultar, consultar_ticket, eventos, listar, descargar), `consultas` (ruc, dni, tipo_cambio, placa, soat, licencia, codigo_producto_sunat, validar_codigo_producto_sunat…), `webhooks` (listar, reenviar), `sire.ventas` / `sire.compras`, `reportes` (ventas), `saldo()` |
+| `FacturaloClient` | `sk_test_...` / `sk_live_...` | `documentos` (enviar, generar_xml, consultar, buscar, listar, anular, reenviar, eventos, eliminar, url_archivo, descargar), `guias` (enviar, validar, consultar, consultar_ticket, eventos, listar, descargar), `liquidaciones` (emitir, anticipos), `consultas` (ruc, dni, tipo_cambio, placa, soat, licencia, codigo_producto_sunat, validar_codigo_producto_sunat…), `webhooks` (listar, reenviar), `sire.ventas` / `sire.compras`, `reportes` (ventas), `saldo()` |
 | `FacturaloCuentaClient` | `user_sk_...` | `empresas` (listar, obtener, verificar_ruc, crear, actualizar, webhook, regenerar_token…), `establecimientos`, `consultas` |
 
 ```python

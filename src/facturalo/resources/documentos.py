@@ -57,6 +57,12 @@ class Documentos:
         "numeroDocumento", "paisDocumento", "paisResidencia", "fechaIngresoPais", "fechaIngreso",
         "fechaSalida", "dias", "fechaConsumo"} (todos en 0202; en 0205 solo los cuatro primeros;
         fechas YYYY-MM-DD).
+
+        `esAnticipo` True: el comprobante cobra un anticipo (en venta interna equivale a
+        `sunatTransaccion` 0104; en exportación 0200, 0201, 0202, 0205 y 0208 mantiene su código y se
+        descuenta luego en otra factura de exportación). Un anticipo no lleva `anticipos`, y el anticipo
+        y el comprobante final deben tener el mismo tratamiento de IGV: uno con IGV no se descuenta en
+        una exportación (SUNAT 3020).
         """
         body: Dict[str, Any] = {"webhook": webhook, "documento": documento}
         if establecimiento is not None:

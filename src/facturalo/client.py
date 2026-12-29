@@ -5,13 +5,13 @@ from typing import Any, Dict, Optional
 import httpx
 
 from ._http import DEFAULT_TIMEOUT_SECONDS, HttpClient
-from .resources import Consultas, Documentos, Empresas, Establecimientos, Guias, Reportes, Sire, Webhooks
+from .resources import Consultas, Documentos, Empresas, Establecimientos, Guias, Liquidaciones, Reportes, Sire, Webhooks
 
 
 class FacturaloClient:
     """Cliente con el token de una empresa (sk_test_... demo / sk_live_... producción).
 
-    Emite y consulta comprobantes y guías, consulta RUC/DNI, revisa los webhooks enviados, trabaja el SIRE y saca reportes de ventas::
+    Emite y consulta comprobantes, guías y liquidaciones de compra, consulta RUC/DNI, revisa los webhooks enviados, trabaja el SIRE y saca reportes de ventas::
 
         facturalo = FacturaloClient(os.environ["FACTURALO_TOKEN"])
         envio = facturalo.documentos.enviar({...})
@@ -37,6 +37,7 @@ class FacturaloClient:
         self.entorno = "prod" if token.startswith("sk_live_") else "demo"
         self.documentos = Documentos(self._http)
         self.guias = Guias(self._http)
+        self.liquidaciones = Liquidaciones(self._http)
         self.consultas = Consultas(self._http)
         self.webhooks = Webhooks(self._http)
         self.sire = Sire(self._http)

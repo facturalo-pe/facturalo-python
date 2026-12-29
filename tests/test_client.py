@@ -288,3 +288,68 @@ def test_validar_codigo_producto_sunat():
     assert r["valido"] is True
     assert visto["metodo"] == "GET"
     assert visto["url"] == "https://api.facturalo.pe/api/v3/catalogos/productos-sunat/43211503"
+
+
+LIQUIDACION = {
+    "serie": "L001",
+    "correlativo": "15",
+    "retencionRenta": 1.5,
+    "vendedor": {
+        "tipoDocumento": "1",
+        "numeroDocumento": "45678912",
+        "nombre": "JUAN PEREZ QUISPE",
+        "direccion": "CASERIO EL PORVENIR S/N",
+        "ubigeo": "130101",
+        "condicion": "02",
+    },
+    "items": [{"descripcion": "MAIZ AMARILLO DURO", "unidadMedida": "KGM", "cantidad": 500, "precioUnitario": 1.416, "tipoIgv": "10"}],
+}
+
+
+def test_liquidaciones_emitir_envuelve_con_establecimiento_e_idempotencia():
+    visto = {}
+
+    def handler(request: httpx.Request):
+        visto["method"] = request.method
+        visto["idem"] = request.headers.get("Idempotency-Key")
+        visto["url"] = str(request.url)
+        visto["body"] = json.loads(request.content)
+        return ok({
+            "estado": "ACEPTADA",
+            "documento": {"id": "uuid-l", "estado": "ACEPTADA", "serie": "L001", "correlativo": "00000015", "tipo": "LIQUIDACION_COMPRA"},
+            "enlaces": {"pdf": "https://x/uuid-l.pdf"},
+            "liquidacion": {"netoAPagar": 591, "retencionRenta": 9, "retencionIgv": 108},
+        })
+
+    r = cliente(handler).liquidaciones.emitir(LIQUIDACION, establecimiento="est-1", idempotency_key="compra-77")
+    assert visto["method"] == "POST"
+    assert visto["url"] == "https://api.facturalo.pe/api/v3/documentos/liquidaciones"
+    assert visto["idem"] == "compra-77"
+    assert visto["body"] == {"establecimiento": "est-1", "documento": LIQUIDACION}
+    assert r["documento"]["tipo"] == "LIQUIDACION_COMPRA"
+    assert r["liquidacion"]["netoAPagar"] == 591
+
+
+def test_liquidaciones_emitir_409_lanza_sin_reintentar():
+    llamadas = []
+
+    def handler(request: httpx.Request):
+        llamadas.append(json.loads(request.content))
+        return httpx.Response(409, json={"success": False, "message": "Ya emitiste la liquidación L001-00000015."})
+
+    with pytest.raises(FacturaloApiError) as e:
+        cliente(handler).liquidaciones.emitir(LIQUIDACION)
+    assert e.value.status == 409
+    assert llamadas == [{"documento": LIQUIDACION}]
+
+
+def test_liquidaciones_anticipos_consulta_con_tipo_04():
+    visto = {}
+    anticipos = [{"id": "a1", "serie": "L001", "correlativo": "10", "fechaEmision": "2026-12-20", "total": 200, "neto": 197, "usado": 0, "saldo": 200}]
+
+    def handler(request: httpx.Request):
+        visto["url"] = str(request.url)
+        return ok({"anticipos": anticipos})
+
+    assert cliente(handler).liquidaciones.anticipos("45678912") == anticipos
+    assert visto["url"] == "https://api.facturalo.pe/api/v3/documentos/anticipos?tipo=04&cliente=45678912&moneda=PEN"

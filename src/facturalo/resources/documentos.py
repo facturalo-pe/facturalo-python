@@ -45,7 +45,10 @@ class Documentos:
         percepción). `otrosCargosTipo`: "46" (recargo al consumo y/o propinas) o "50" (otros cargos,
         por defecto). `totalIsc` mayor a 0 responde 422. `porcentajeIgv`: 18 o la tasa de MYPE de
         restaurantes y hoteles (10.5 en 2026, 15 en 2027); si se omite, la tasa de la empresa o, en
-        una nota, la del comprobante que modifica. `pagoInicial` (> 0, solo facturas y boletas al CREDITO): lo que el
+        una nota, la del comprobante que modifica. Nota de un comprobante emitido en otro sistema (mismo
+        RUC, no está en Facturalo): `nota.comprobanteExterno` {"fechaEmision": "YYYY-MM-DD", "total": 118};
+        en Live se verifica en SUNAT antes de emitir (si no lo registra, 422) y su total es el tope de las
+        notas de crédito. `pagoInicial` (> 0, solo facturas y boletas al CREDITO): lo que el
         cliente pagó al emitir. Las `cuotas` (monto > 0, fechaPago posterior a la emisión) suman
         importe total − anticipos − detracción − retención − pagoInicial. `descripcion` del ítem
         hasta 500 caracteres.

@@ -311,7 +311,9 @@ print(envio["documento"]["serie"], envio["documento"]["correlativo"])  # B002 00
 | Cliente | Token | Recursos |
 |---|---|---|
 | `FacturaloClient` | `sk_test_...` / `sk_live_...` | `documentos` (enviar, generar_xml, consultar, buscar, listar, anular, reenviar, eventos, eliminar, url_archivo, descargar), `guias` (enviar, validar, consultar, consultar_ticket, eventos, listar, descargar), `liquidaciones` (emitir, anticipos), `consultas` (ruc, dni, tipo_cambio, placa, soat, licencia, codigo_producto_sunat, validar_codigo_producto_sunat…), `webhooks` (listar, reenviar), `sire.ventas` / `sire.compras`, `reportes` (ventas), `saldo()` |
-| `FacturaloCuentaClient` | `user_sk_...` | `empresas` (listar, obtener, verificar_ruc, crear, actualizar, webhook, regenerar_token…), `establecimientos`, `consultas` |
+| `FacturaloCuentaClient` | `user_sk_...` | `empresas` (listar, obtener, verificar_ruc, crear, actualizar, webhook, regenerar_token, saldo_compartido, guardar_saldo_compartido…), `establecimientos`, `consultas` |
+
+Saldo compartido: si registras a tus clientes, una empresa tuya puede pagar sus comprobantes con su saldo (S/ 0.10 + IGV c/u) y ellas no necesitan plan propio. Envía `saldoDe` al crearlas (`cuenta.empresas.crear({..., "saldoDe": mi_empresa_id, "topeComprobantesMes": 500})`), vincúlalas con `cuenta.empresas.guardar_saldo_compartido(otra_empresa_id, mi_empresa_id)`, suspéndelas sin quitarlas con `suspendida=True` y revisa el consumo por RUC con `cuenta.empresas.saldo_compartido(mi_empresa_id)`.
 
 ```python
 facturalo.consultas.ruc("20100006538")
